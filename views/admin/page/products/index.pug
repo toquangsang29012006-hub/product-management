@@ -3,6 +3,15 @@ extend ../../layouts/default.pug
 block main 
     h1 Trang danh sách sản phẩm
 
+    .card.mb-3
+        .card-header Bộ lọc và tìm kiếm 
+        .card-body
+            each item in filterStatus
+                button(
+                    class=`btn btn-sm me-2 btn btn-outline-success ${item.class}`
+                    button-status=item.status
+                ) #{item.name}
+
     table.table.table-hover.table-sm 
         thead 
             tr 
