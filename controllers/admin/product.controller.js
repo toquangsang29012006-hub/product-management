@@ -1,50 +1,32 @@
 const Product = require("../../models/product.model");
+const filterStatusHelpers = require("../../helpers/filterStatus");
+const searchHelpers = require("../../helpers/search");
 
 // [GET] /admin/products
 module.exports.index = async (req, res) => {
-    const filterStatus = [
-        {
-            name: "Tất cả",
-            status: "",
-            class: "" 
-        },
-        {
-            name: "Hoạt động",
-            status: "active",
-            class: "" 
-        },
-        {
-            name: "Không hoạt động",
-            status: "inactive",
-            class: "" 
-        }
-    ];
-
-    if(req.query.status) {
-        const index = filterStatus.findIndex(item => item.status === req.query.status);
-        filterStatus[index].class = "active"
-    } else {
-        const index = filterStatus.findIndex(item => item.status === "");
-        filterStatus[index].class = "active"
-    }
-
-
     const find = {
         deleted: false
     }
+    
+    // Bộ lọc trạng thái
+
+    const filterStatus = filterStatusHelpers(req.query);
 
     if(req.query.status) {
         find.status = req.query.status
     }
+    
+    // End 
 
-    let keyword = "";
+    // Tìm kiếm
 
-    if(req.query.keyword) {
-        keyword = req.query.keyword;
+    const objectSearch = searchHelpers(req.query);
 
-        const regex = new RegExp(keyword, "i");
-        find.title = regex;
+    if(objectSearch.regex) {
+        find.title = objectSearch.regex;
     }
+
+    // End 
    
     const products = await Product.find(find);
 
@@ -52,6 +34,6 @@ module.exports.index = async (req, res) => {
         pageTitle: "Danh sách sản phẩm",
         products: products,
         filterStatus: filterStatus,
-        keyword: keyword
+        keyword: objectSearch.keyword
     });
 };
